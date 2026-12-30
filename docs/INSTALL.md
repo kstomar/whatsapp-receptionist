@@ -16,7 +16,7 @@ The first build downloads the search model, so it needs internet access. Databas
 
 To change a value in `.env`, edit it and run `docker-compose down && docker-compose up -d`. `OWNER_EMAIL` and `OWNER_PASSWORD` only create the first login. After that, change the password in **Settings > Logins**.
 
-**Small server or little memory:** set `EMBEDDING_PROVIDER=hash`. This saves about 600 MB, but search then matches words instead of meaning, so a Hindi question will not find an English answer. Choose before adding content. If you switch later, use the *Read again* button on every document and save each FAQ again.
+**Small server or little memory:** set `EMBEDDING_PROVIDER=hash`. This saves about 600 MB, but search then matches words instead of meaning, so a Hindi question will not find an English answer. Choose before adding content. If you switch later, press the refresh icon (circular arrows, owner login only) next to every document in **Knowledge base** and save each FAQ again.
 
 ## 2. Describe your business
 
@@ -52,7 +52,7 @@ You need a public HTTPS address first: see [Deployment](DEPLOYMENT.md).
 1. At [developers.facebook.com](https://developers.facebook.com), create a business app and add WhatsApp.
 2. Add your phone number. A number used in the WhatsApp app must follow Meta's steps for moving or sharing it.
 3. In Business settings, create a **system user**, give it access to the app and the WhatsApp account, and generate a permanent token with `whatsapp_business_messaging` and `whatsapp_business_management`.
-4. In **Integrations > WhatsApp**, enter the phone number ID, business account ID, access token and app secret (App settings > Basic). Press *Create verify token* and copy it.
+4. In **Integrations > WhatsApp Cloud API**, enter the phone number ID, business account ID, access token and app secret (App settings > Basic). Press *Create verify token* and copy it.
 5. In the Meta app, open the WhatsApp webhook settings. Enter `https://your-domain/webhook/whatsapp` and the verify token, then subscribe to **messages**.
 6. Set the mode to **Live**, save, and press *Test saved settings*.
 7. Send a message from another phone.

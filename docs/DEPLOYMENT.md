@@ -79,9 +79,12 @@ To move servers: install on the new one with your old `.env`, start it, then res
 
 ```sh
 scripts/backup.sh
-docker-compose build
-docker-compose up -d
+git pull
+docker-compose --profile https build
+docker-compose --profile https up -d
 ```
+
+Leave out `--profile https` if you use your own proxy. If you copied the project without git, copy the new version over it instead of running `git pull`, and keep your `.env` and `backups` folder.
 
 ## Troubleshooting
 

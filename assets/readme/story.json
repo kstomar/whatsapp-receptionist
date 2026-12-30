@@ -1,0 +1,50 @@
+{
+  "eyebrow": "Self-hosted WhatsApp receptionist",
+  "title": "whatsapp-receptionist",
+  "tagline": "Answers enquiries. Books appointments. Calls your staff.",
+  "alt": "A robot, a fox and a drone carry a customer's WhatsApp message past a forged request, duplicate deliveries, a lost job, an unapproved price and a double booking. At the end the question is answered, the lead is saved, the appointment is booked and staff can take over.",
+  "score": { "label": "Customer message", "start": "Received" },
+  "levels": [
+    {
+      "name": "CHECK THE SENDER", "hint": "Only signed messages",
+      "obstacle": "impostor", "count": 1, "action": "scan",
+      "problem": "Forged webhook", "move": "Signature scan",
+      "panel": { "title": "webhook", "before": "✗ signature invalid", "after": "✓ signature matches" },
+      "fix": "Forged request refused", "source": "security.py", "status": "Verified"
+    },
+    {
+      "name": "STORE IT ONCE", "hint": "Repeats are dropped",
+      "obstacle": "slime", "count": 2, "action": "stomp",
+      "problem": "Same message", "move": "Duplicate stomp",
+      "panel": { "title": "messages", "before": "✗ delivered twice", "after": "✓ stored once" },
+      "fix": "Duplicate dropped", "source": "intake.py", "status": "Stored"
+    },
+    {
+      "name": "FIND LOST WORK", "hint": "Unfinished work returns",
+      "obstacle": "gap",
+      "problem": "Lost job", "move": "Sweeper bridge",
+      "panel": { "title": "worker", "before": "✗ job lost on restart", "after": "✓ queued again" },
+      "fix": "Message picked up again", "source": "worker.py", "status": "Processing"
+    },
+    {
+      "name": "NO MADE-UP PRICE", "hint": "You approve every price",
+      "obstacle": "bug", "count": 1, "action": "zap",
+      "problem": "Invented price", "move": "Price guard zap",
+      "panel": { "title": "reply check", "before": "✗ unapproved price", "after": "✓ reply replaced" },
+      "fix": "Only approved prices", "source": "guard.py", "status": "Checked"
+    },
+    {
+      "name": "ONE PER SLOT", "hint": "The database decides",
+      "obstacle": "storm", "count": 1, "action": "zap",
+      "problem": "Double booking", "move": "Overlap blaster",
+      "panel": { "title": "appointments", "before": "✗ two for one slot", "after": "✓ overlap refused" },
+      "fix": "No double booking", "source": "models.py", "status": "Booked"
+    }
+  ],
+  "finale": { "label": "Customer looked after", "cards": [
+    { "title": "Question answered", "sub": "from your content" },
+    { "title": "Lead saved", "sub": "in the dashboard" },
+    { "title": "Visit booked", "sub": "after a clear yes" },
+    { "title": "Staff can step in", "sub": "the AI goes silent" }
+  ] }
+}
