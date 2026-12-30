@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero.svg" width="1200" alt="A robot, a fox and a drone carry a customer's WhatsApp message past a forged request, duplicate deliveries, a lost job, an unapproved price and a double booking. At the end the question is answered, the lead is saved, the appointment is booked and staff can take over." />
+  <img src="assets/readme/hero.svg" width="1200" alt="A robot, a fox and a drone carry a customer's WhatsApp message past a forged request, duplicate deliveries, a lost job, an unapproved price and a double booking. At the end the question is answered, the lead is saved, the appointment is booked and staff can take over. Beside them, an example chat shows a customer asking a haircut price and booking a visit." />
 </p>
 
 <div align="center">
