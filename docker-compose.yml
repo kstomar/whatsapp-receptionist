@@ -1,0 +1,110 @@
+x-backend: &backend
+  build: ./backend
+  image: whatsapp-receptionist-backend
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgresql+asyncpg://receptionist:${POSTGRES_PASSWORD:?Run scripts/generate-env.sh first}@db:5432/receptionist
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?Run scripts/generate-env.sh first}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Run scripts/generate-env.sh first}
+    OWNER_EMAIL: ${OWNER_EMAIL:?Set OWNER_EMAIL in .env}
+    OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ENABLE_SIMULATOR: ${ENABLE_SIMULATOR:-true}
+    EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-local}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20}
+    ALLOW_PRIVATE_URLS: ${ALLOW_PRIVATE_URLS:-false}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  volumes:
+    - storage:/data/storage
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: receptionist
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/generate-env.sh first}
+      POSTGRES_DB: receptionist
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U receptionist -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Applies database migrations, then serves the API.
+  api:
+    <<: *backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    <<: *backend
+    command: arq app.worker.WorkerSettings
+    stop_grace_period: 60s
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "arq", "--check", "app.worker.WorkerSettings"]
+      interval: 45s
+      timeout: 20s
+      retries: 3
+      start_period: 40s
+
+  web:
+    build: ./frontend
+    image: whatsapp-receptionist-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Public HTTPS with automatic certificates: docker-compose --profile https up -d
+  proxy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - web
+
+volumes:
+  database:
+  redis:
+  storage:
+  caddy:
